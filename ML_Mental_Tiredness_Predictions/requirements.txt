@@ -1,0 +1,11 @@
+# Mental Tiredness Prediction: load and run the saved sklearn model
+numpy
+pandas
+scikit-learn
+mlflow
+optuna
+matplotlib
+joblib
+cloudpickle
+plotly
+streamlit

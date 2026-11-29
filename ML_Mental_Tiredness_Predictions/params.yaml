@@ -1,0 +1,42 @@
+# ---- Data split ----
+test_size: 0.2
+random_state: 42
+
+# ---- Model building ----
+experiment_name: MENTAL_TIREDNESS_DVC_PIPELINE
+n_trials: 20            # Optuna trials per model
+cv_folds: 5
+slow_model_cv_folds: 3  # SVR is slow, so it uses fewer folds
+cv_n_jobs: -1           # parallel CV folds (-1 = all cores)
+
+# Which regressors to compare (remove names to run fewer models)
+models:
+  - Ridge
+  - Lasso
+  - ElasticNet
+  - KNN
+  - DecisionTree
+  - SVR
+  - RandomForest
+  - ExtraTrees
+  - GradientBoosting
+  - HistGradientBoosting
+
+# ---- Champion selection ----
+selection:
+  # RMSE gap (%) = (validation RMSE - training RMSE) / validation RMSE * 100
+  max_rmse_gap_pct: 20.0          # must be strictly below this
+  rmse_tolerance_pct: 2.0         # finalists = within 2% of the best validation RMSE
+  weights:                        # tie-break cost among finalists (lower is better)
+    model_size_mb: 0.4
+    training_time_seconds: 0.3
+    prediction_time_ms: 0.3
+  fallback_if_none_eligible: smallest_gap   # or: error
+  gap_penalty_in_search: true     # push Optuna away from overfit configs
+  gap_penalty_weight: 1.0
+
+# ---- Criteria measurement ----
+measurement:
+  training_time_repeats: 3
+  prediction_n_samples: 50
+  prediction_repeats: 3

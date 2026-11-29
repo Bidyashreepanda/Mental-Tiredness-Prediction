@@ -1,0 +1,176 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: b92c8b0636d219546fc4ba59763f6207.dir
+      size: 1348698
+      nfiles: 1
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: bebaab890c9e3d0066a90b5d8e6869c7
+      size: 2121
+    outs:
+    - path: data/ingested/mental_tiredness.csv
+      hash: md5
+      md5: bbd364179a3c2b24c3cc014571788b81
+      size: 1377512
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+    - path: data/ingested/mental_tiredness.csv
+      hash: md5
+      md5: bbd364179a3c2b24c3cc014571788b81
+      size: 1377512
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: 8cfe09a27cc4a92c4c4a31e06c515037
+      size: 1434
+    params:
+      params.yaml:
+        random_state: 42
+        test_size: 0.2
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: d9abc168761942f3936d659419b05241
+      size: 275580
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9119203d67644febf25251324408a921
+      size: 1102218
+  feature_engineering:
+    cmd: python src/Feature_engineering.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: d9abc168761942f3936d659419b05241
+      size: 275580
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9119203d67644febf25251324408a921
+      size: 1102218
+    - path: src/Feature_engineering.py
+      hash: md5
+      md5: aaad41f33ce1cd1cdfc7172e76c05e64
+      size: 2514
+    outs:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 4257c15257fed711d93b9ec2dffd6a44
+      size: 322597
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: 68e64b352fbfb802aa2a412360b0e495
+      size: 1288785
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: a0e9e2f40af06170159a619a62061e0f
+      size: 20318
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: a534e537c9d349e43f4e86f4e2f20688
+      size: 81235
+  model_building:
+    cmd: python src/model_building.py
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: 68e64b352fbfb802aa2a412360b0e495
+      size: 1288785
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: a534e537c9d349e43f4e86f4e2f20688
+      size: 81235
+    - path: src/model_building.py
+      hash: md5
+      md5: 2477c0d0839a37ef2670245e81ee0019
+      size: 27973
+    params:
+      params.yaml:
+        cv_folds: 5
+        measurement:
+          training_time_repeats: 3
+          prediction_n_samples: 50
+          prediction_repeats: 3
+        models:
+        - Ridge
+        - Lasso
+        - ElasticNet
+        - KNN
+        - DecisionTree
+        - SVR
+        - RandomForest
+        - ExtraTrees
+        - GradientBoosting
+        - HistGradientBoosting
+        n_trials: 20
+        random_state: 42
+        selection:
+          max_rmse_gap_pct: 20.0
+          rmse_tolerance_pct: 2.0
+          weights:
+            model_size_mb: 0.4
+            training_time_seconds: 0.3
+            prediction_time_ms: 0.3
+          fallback_if_none_eligible: smallest_gap
+          gap_penalty_in_search: true
+          gap_penalty_weight: 1.0
+        slow_model_cv_folds: 3
+    outs:
+    - path: models
+      hash: md5
+      md5: cc8f12571c1a5d50fe9b658c96b93b97.dir
+      size: 49243586
+      nfiles: 11
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: 0ed8a40d95924bcb74d817af44beba0a
+      size: 1066
+    - path: reports/model_comparison.md
+      hash: md5
+      md5: 023512a28f86fd515dd4d5f74d4ad76c
+      size: 1422
+    - path: reports/model_selection.json
+      hash: md5
+      md5: 477ab24a603f85b0a351f43364dd7256
+      size: 10110
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 4257c15257fed711d93b9ec2dffd6a44
+      size: 322597
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: a0e9e2f40af06170159a619a62061e0f
+      size: 20318
+    - path: models
+      hash: md5
+      md5: cc8f12571c1a5d50fe9b658c96b93b97.dir
+      size: 49243586
+      nfiles: 11
+    - path: reports/model_selection.json
+      hash: md5
+      md5: 477ab24a603f85b0a351f43364dd7256
+      size: 10110
+    - path: src/model_evaluation.py
+      hash: md5
+      md5: 221efce28271cec7aee00d9c9dacfa8d
+      size: 8149
+    outs:
+    - path: reports/champion_diagnostics.png
+      hash: md5
+      md5: 9848ae3fd4d8b701bc9a3fbf14ac4b8a
+      size: 199977
+    - path: reports/evaluation_details.json
+      hash: md5
+      md5: 664c11dbdc80c951d2e75247fbc70bb2
+      size: 9786
+    - path: reports/metrics.json
+      hash: md5
+      md5: 7531aaebebb5f04b9d18b96877e5cca0
+      size: 646

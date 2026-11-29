@@ -1,0 +1,16 @@
+{
+    "rmse": 5.857986281290751,
+    "mae": 4.660977144810335,
+    "r2": 0.7697279230444359,
+    "median_ae": 3.8850614197934545,
+    "explained_variance": 0.7698458449645944,
+    "max_error": 21.989177947643498,
+    "champion_cv_rmse": 5.964875690696553,
+    "champion_training_rmse": 5.954253101976183,
+    "champion_validation_rmse": 5.964875690696553,
+    "champion_rmse_gap_pct": 0.17808566802052408,
+    "champion_model_size_mb": 0.0060253143310546875,
+    "champion_training_time_seconds": 0.04638860002160072,
+    "champion_prediction_time_ms": 4.329194000456482,
+    "test_vs_validation_rmse_gap_pct": -1.791980503005592
+}
